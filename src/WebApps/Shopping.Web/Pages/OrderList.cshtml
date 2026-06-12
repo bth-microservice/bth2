@@ -18,6 +18,15 @@
 </div>
 
 <div class="container mb-4">
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success" role="alert">@Model.StatusMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+
     <div class="row">
         <div class="col-12">
             <div class="table-responsive">
@@ -33,12 +42,23 @@
                             <th scope="col">CardName</th>
                             <th scope="col">OrderStatus</th>
                             <th scope="col" class="text-right">TotalPrice</th>
+                            <th scope="col" class="text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
 
                         @foreach (var order in Model.Orders)
                         {
+                            var badgeClass = order.Status switch
+                            {
+                                OrderStatus.Pending => "badge badge-warning",
+                                OrderStatus.Paid => "badge badge-info",
+                                OrderStatus.Shipped => "badge badge-primary",
+                                OrderStatus.Completed => "badge badge-success",
+                                OrderStatus.Cancelled => "badge badge-danger",
+                                _ => "badge badge-secondary"
+                            };
+
                             <tr>
                                 <td><img src="https://dummyimage.com/50x50/55595c/fff" /></td>
                                 <td>@order.OrderName</td>
@@ -47,8 +67,47 @@
                                 <td>@order.ShippingAddress.EmailAddress</td>
                                 <td>@order.ShippingAddress.AddressLine</td>
                                 <td>@order.Payment.CardName</td>
-                                <td>@order.Status</td>
+                                <td><span class="@badgeClass">@order.Status</span></td>
                                 <td class="text-right">@order.OrderItems.Sum(x => x.Price * x.Quantity) $</td>
+                                <td class="text-right">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Order actions">
+                                        @if (order.Status == OrderStatus.Pending)
+                                        {
+                                            <form asp-page-handler="ChangeStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="orderId" value="@order.Id" />
+                                                <input type="hidden" name="status" value="@OrderStatus.Paid" />
+                                                <button type="submit" class="btn btn-outline-primary">Mark Paid</button>
+                                            </form>
+                                        }
+
+                                        @if (order.Status == OrderStatus.Paid)
+                                        {
+                                            <form asp-page-handler="ChangeStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="orderId" value="@order.Id" />
+                                                <input type="hidden" name="status" value="@OrderStatus.Shipped" />
+                                                <button type="submit" class="btn btn-outline-info">Ship</button>
+                                            </form>
+                                        }
+
+                                        @if (order.Status == OrderStatus.Shipped)
+                                        {
+                                            <form asp-page-handler="ChangeStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="orderId" value="@order.Id" />
+                                                <input type="hidden" name="status" value="@OrderStatus.Completed" />
+                                                <button type="submit" class="btn btn-outline-success">Complete</button>
+                                            </form>
+                                        }
+
+                                        @if (order.Status == OrderStatus.Pending || order.Status == OrderStatus.Paid)
+                                        {
+                                            <form asp-page-handler="ChangeStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="orderId" value="@order.Id" />
+                                                <input type="hidden" name="status" value="@OrderStatus.Cancelled" />
+                                                <button type="submit" class="btn btn-outline-danger">Cancel</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -58,10 +117,9 @@
         <div class="col mb-2">
             <div class="row">
                 <div class="col-sm-12  col-md-6">
-                    <a asp-page="Product" class="btn btn-lg btn-block btn-success">Continue Shopping</a>
+                    <a asp-page="ProductList" class="btn btn-lg btn-block btn-success">Continue Shopping</a>
                 </div>
             </div>
         </div>
     </div>
 </div>
-

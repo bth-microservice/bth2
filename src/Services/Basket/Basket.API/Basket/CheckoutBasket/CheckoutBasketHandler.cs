@@ -37,6 +37,13 @@ public class CheckoutBasketCommandHandler
 
         var eventMessage = command.BasketCheckoutDto.Adapt<BasketCheckoutEvent>();
         eventMessage.TotalPrice = basket.TotalPrice;
+        eventMessage.Items = basket.Items.Select(item => new BasketCheckoutItemEvent
+        {
+            ProductId = item.ProductId,
+            ProductName = item.ProductName,
+            Quantity = item.Quantity,
+            Price = item.Price
+        }).ToList();
 
         await publishEndpoint.Publish(eventMessage, cancellationToken);
 

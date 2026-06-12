@@ -2,6 +2,10 @@
 @model Shopping.Web.Pages.ProductListModel
 @{
     ViewData["Title"] = "Product";
+    var lastProduct = Model.ProductList.LastOrDefault();
+    var activeFilter = !string.IsNullOrWhiteSpace(Model.SearchTerm)
+        ? $"Search: {Model.SearchTerm}"
+        : Model.SelectedCategory;
 }
 
 <div class="container">
@@ -10,8 +14,8 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a asp-page="Index">Home</a></li>
-                    <li class="breadcrumb-item"><a asp-page="Product">Category</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">@Model.SelectedCategory</li>
+                    <li class="breadcrumb-item"><a asp-page="ProductList">Category</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@activeFilter</li>
                 </ol>
             </nav>
         </div>
@@ -27,7 +31,7 @@
 
                     @foreach (var category in Model.CategoryList)
                     {
-                        <li class="list-group-item"><a asp-page="Product" asp-route-categoryId="@category">@category</a></li>
+                        <li class="list-group-item"><a asp-page="ProductList" asp-route-categoryName="@category">@category</a></li>
                     }
 
                 </ul>
@@ -36,10 +40,13 @@
             <div class="card bg-light mb-3">
                 <div class="card-header bg-success text-white text-uppercase">Last product</div>
                 <div class="card-body">
-                    <img asp-append-version="true" class="img-fluid" src="~/images/product/@Model.ProductList.LastOrDefault().ImageFile" />
-                    <h5 class="card-title">@Model.ProductList.LastOrDefault().Name</h5>
-                    <p class="card-text">@Model.ProductList.LastOrDefault().Description</p>
-                    <p class="bloc_left_price">@Model.ProductList.LastOrDefault().Price $</p>
+                    @if (lastProduct is not null)
+                    {
+                        <img asp-append-version="true" class="img-fluid" src="~/images/product/@lastProduct.ImageFile" />
+                        <h5 class="card-title">@lastProduct.Name</h5>
+                        <p class="card-text">@lastProduct.Description</p>
+                        <p class="bloc_left_price">@lastProduct.Price $</p>
+                    }
                 </div>
             </div>
 
@@ -52,6 +59,13 @@
                 {
                     <div class="col-12 col-md-6 col-lg-4">
                         <partial name="_ProductItemPartial" model="@product" />
+                    </div>
+                }
+
+                @if (!Model.ProductList.Any())
+                {
+                    <div class="col-12">
+                        <div class="alert alert-info" role="alert">No products found.</div>
                     </div>
                 }
 
@@ -77,6 +91,4 @@
 
     </div>
 </div>
-
-
 

@@ -8,22 +8,32 @@ namespace Shopping.Web.Pages
         public IEnumerable<ProductModel> ProductList { get; set; } = [];
 
         [BindProperty(SupportsGet = true)]
-        public string SelectedCategory { get; set; } = default!;
+        public string SelectedCategory { get; set; } = string.Empty;
 
-        public async Task<IActionResult> OnGetAsync(string categoryName)
+        [BindProperty(SupportsGet = true)]
+        public string SearchTerm { get; set; } = string.Empty;
+
+        public async Task<IActionResult> OnGetAsync(string categoryName, string searchTerm)
         {
             var response = await catalogService.GetProducts();
+            var products = response.Products.ToList();
 
-            CategoryList = response.Products.SelectMany(p => p.Category).Distinct();
+            CategoryList = products.SelectMany(p => p.Category).Distinct();
+            ProductList = products;
 
             if (!string.IsNullOrWhiteSpace(categoryName))
             {
-                ProductList = response.Products.Where(p => p.Category.Contains(categoryName));
+                ProductList = ProductList.Where(p => p.Category.Contains(categoryName));
                 SelectedCategory = categoryName;
             }
-            else
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                ProductList = response.Products;
+                SearchTerm = searchTerm.Trim();
+                ProductList = ProductList.Where(p =>
+                    p.Name.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                    p.Description.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                    p.Category.Any(category => category.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase)));
             }
 
             return Page();

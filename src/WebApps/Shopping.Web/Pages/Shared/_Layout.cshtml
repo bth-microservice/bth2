@@ -1,4 +1,18 @@
 ﻿<!DOCTYPE html>
+@inject Shopping.Web.Services.IBasketService BasketService
+@{
+    var cartItemCount = 0;
+
+    try
+    {
+        var layoutBasket = await BasketService.LoadUserBasket();
+        cartItemCount = layoutBasket.Items.Sum(x => x.Quantity);
+    }
+    catch
+    {
+        cartItemCount = 0;
+    }
+}
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -41,18 +55,18 @@
                         </li>
                     </ul>
 
-                    <form class="form-inline my-2 my-lg-0">
+                    <form class="form-inline my-2 my-lg-0" method="get" asp-page="/ProductList">
                         <div class="input-group input-group-sm">
-                            <input type="text" class="form-control" placeholder="Search...">
+                            <input type="text" class="form-control" name="searchTerm" placeholder="Search...">
                             <div class="input-group-append">
-                                <button type="button" class="btn btn-secondary btn-number">
+                                <button type="submit" class="btn btn-secondary btn-number">
                                     <i class="fa fa-search"></i>
                                 </button>
                             </div>
                         </div>
                         <a class="btn btn-success btn-sm ml-3" asp-area="" asp-page="/Cart">
                             <i class="fa fa-shopping-cart"></i> Cart
-                            <span class="badge badge-light">3</span>
+                            <span class="badge badge-light">@cartItemCount</span>
                         </a>
                     </form>
                 </div>
@@ -174,5 +188,3 @@
     @RenderSection("Scripts", required: false)
 </body>
 </html>
-
-

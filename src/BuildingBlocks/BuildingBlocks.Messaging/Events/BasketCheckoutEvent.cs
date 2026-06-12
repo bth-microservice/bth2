@@ -20,4 +20,15 @@ public record BasketCheckoutEvent : IntegrationEvent
     public string Expiration { get; set; } = default!;
     public string CVV { get; set; } = default!;
     public int PaymentMethod { get; set; } = default!;
+
+    // Basket items
+    public List<BasketCheckoutItemEvent> Items { get; set; } = new();
+}
+
+public record BasketCheckoutItemEvent
+{
+    public Guid ProductId { get; init; }
+    public string ProductName { get; init; } = default!;
+    public int Quantity { get; init; }
+    public decimal Price { get; init; }
 }

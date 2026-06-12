@@ -45,6 +45,36 @@ public class Order : Aggregate<OrderId>
         AddDomainEvent(new OrderUpdatedEvent(this));
     }
 
+    public void ChangeStatus(OrderStatus status)
+    {
+        if (Status == status)
+            return;
+
+        if (!CanChangeStatus(Status, status))
+        {
+            throw new DomainException($"Order status cannot be changed from {Status} to {status}.");
+        }
+
+        var oldStatus = Status;
+        Status = status;
+
+        AddDomainEvent(new OrderStatusChangedEvent(this, oldStatus, status));
+    }
+
+    private static bool CanChangeStatus(OrderStatus currentStatus, OrderStatus newStatus)
+    {
+        return currentStatus switch
+        {
+            OrderStatus.Draft => newStatus is OrderStatus.Pending or OrderStatus.Cancelled,
+            OrderStatus.Pending => newStatus is OrderStatus.Paid or OrderStatus.Cancelled,
+            OrderStatus.Paid => newStatus is OrderStatus.Shipped or OrderStatus.Cancelled,
+            OrderStatus.Shipped => newStatus is OrderStatus.Completed,
+            OrderStatus.Completed => false,
+            OrderStatus.Cancelled => false,
+            _ => false
+        };
+    }
+
     public void Add(ProductId productId, int quantity, decimal price)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);

@@ -8,6 +8,8 @@ public class CreateOrderHandler(IApplicationDbContext dbContext)
         //save to database
         //return result 
 
+        await EnsureProductsExist(command.Order.OrderItems, cancellationToken);
+
         var order = CreateNewOrder(command.Order);
 
         dbContext.Orders.Add(order);
@@ -35,5 +37,24 @@ public class CreateOrderHandler(IApplicationDbContext dbContext)
             newOrder.Add(ProductId.Of(orderItemDto.ProductId), orderItemDto.Quantity, orderItemDto.Price);
         }
         return newOrder;
+    }
+
+    private async Task EnsureProductsExist(IEnumerable<OrderItemDto> orderItems, CancellationToken cancellationToken)
+    {
+        foreach (var orderItem in orderItems)
+        {
+            var productId = ProductId.Of(orderItem.ProductId);
+            var product = await dbContext.Products.FindAsync([productId], cancellationToken: cancellationToken);
+            if (product is not null)
+            {
+                continue;
+            }
+
+            var productName = string.IsNullOrWhiteSpace(orderItem.ProductName)
+                ? $"Product-{orderItem.ProductId}"
+                : orderItem.ProductName;
+
+            await dbContext.Products.AddAsync(Product.Create(productId, productName, orderItem.Price), cancellationToken);
+        }
     }
 }
