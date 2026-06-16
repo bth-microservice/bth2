@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model Shopping.Web.Pages.CheckoutModel
 @{
     ViewData["Title"] = "CheckOut";
@@ -87,8 +87,8 @@
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Order.EmailAddress" for="email">Email <span class="text-muted">(Optional)</span></label>
-                    <input asp-for="Order.EmailAddress" type="email" class="form-control" id="email" placeholder="you@example.com">
+                    <label asp-for="Order.EmailAddress" for="email">Email</label>
+                    <input asp-for="Order.EmailAddress" type="email" class="form-control" id="email" placeholder="you@example.com" required>
                     <div class="invalid-feedback">
                         Please enter a valid email address for shipping updates.
                     </div>
@@ -151,16 +151,16 @@
 
                 <div class="d-block my-3">
                     <div class="custom-control custom-radio">
-                        <input asp-for="Order.PaymentMethod" id="credit" name="paymentMethod" type="radio" value="Credit card" class="custom-control-input" checked required>
-                        <label asp-for="Order.PaymentMethod" class="custom-control-label" for="credit">Credit card</label>
+                        <input asp-for="Order.PaymentMethod" id="credit" type="radio" value="1" class="custom-control-input" checked required>
+                        <label class="custom-control-label" for="credit">Credit card</label>
                     </div>
                     <div class="custom-control custom-radio">
-                        <input asp-for="Order.PaymentMethod" id="debit" name="paymentMethod" type="radio" value="Debit card" class="custom-control-input" required>
-                        <label asp-for="Order.PaymentMethod" class="custom-control-label" for="debit">Debit card</label>
+                        <input asp-for="Order.PaymentMethod" id="debit" type="radio" value="2" class="custom-control-input" required>
+                        <label class="custom-control-label" for="debit">Debit card</label>
                     </div>
                     <div class="custom-control custom-radio">
-                        <input asp-for="Order.PaymentMethod" id="paypal" name="paymentMethod" type="radio" value="Paypal" class="custom-control-input" required>
-                        <label asp-for="Order.PaymentMethod" class="custom-control-label" for="paypal">Paypal</label>
+                        <input asp-for="Order.PaymentMethod" id="paypal" type="radio" value="3" class="custom-control-input" required>
+                        <label class="custom-control-label" for="paypal">Paypal</label>
                     </div>
                 </div>
                 <div class="row">
@@ -189,8 +189,8 @@
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <label asp-for="Order.CVV" for="cc-expiration">CVV</label>
-                        <input asp-for="Order.CVV" type="text" class="form-control" id="cc-cvv" placeholder="" required>
+                        <label asp-for="Order.CVV" for="cc-cvv">CVV</label>
+                        <input asp-for="Order.CVV" type="text" class="form-control" id="cc-cvv" placeholder="" required maxlength="3">
                         <div class="invalid-feedback">
                             Security code required
                         </div>

@@ -1,4 +1,4 @@
-﻿using BuildingBlocks.Messaging.Events;
+using BuildingBlocks.Messaging.Events;
 using MassTransit;
 using Ordering.Application.Orders.Commands.CreateOrder;
 
@@ -28,7 +28,7 @@ public class BasketCheckoutEventHandler
         var orderDto = new OrderDto(
             Id: orderId,
             CustomerId: message.CustomerId,
-            OrderName: message.UserName,
+            OrderName: $"ORD_{Guid.NewGuid().ToString("N")[..4].ToUpper()}",
             ShippingAddress: addressDto,
             BillingAddress: addressDto,
             Payment: paymentDto,

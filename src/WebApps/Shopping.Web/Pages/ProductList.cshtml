@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model Shopping.Web.Pages.ProductListModel
 @{
     ViewData["Title"] = "Product";
@@ -31,7 +31,9 @@
 
                     @foreach (var category in Model.CategoryList)
                     {
-                        <li class="list-group-item"><a asp-page="ProductList" asp-route-categoryName="@category">@category</a></li>
+                        <li class="list-group-item @(category == Model.SelectedCategory ? "active" : "")">
+                            <a asp-page="ProductList" asp-route-categoryName="@category" class="@(category == Model.SelectedCategory ? "text-white" : "")">@category</a>
+                        </li>
                     }
 
                 </ul>
